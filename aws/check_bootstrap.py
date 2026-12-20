@@ -10,7 +10,8 @@ template for monitoring future bootstrap-style runs.
 The `--download` and `--log` paths still work against the S3 bucket and
 remain useful for pulling historical bootstrap artifacts.
 
-To reuse for a new run, edit `INSTANCE_ID` (and optionally `BUCKET`).
+To reuse for a new run, edit `INSTANCE_ID`. The bucket is named after the AWS
+account in use; set `RL_MATERIALS_BUCKET` to point at a different one.
 
 Usage:
     python aws/check_bootstrap.py              # Check status
@@ -26,7 +27,7 @@ import sys
 
 # Original Phase-1 bootstrap instance (self-terminated Feb 2026, kept for record).
 INSTANCE_ID = "i-0d3ff917412bd0f51"
-BUCKET = "rl-materials-bootstrap-290318879194"
+BUCKET = ""  # resolved by resolve_bucket() when the script runs
 REGION = "us-east-1"
 
 
@@ -38,6 +39,22 @@ def run_aws(cmd: list[str]) -> str:
     if result.returncode != 0:
         print(f"AWS error: {result.stderr}", file=sys.stderr)
     return result.stdout.strip()
+
+
+def resolve_bucket() -> str:
+    """The results bucket is named after the AWS account it lives in.
+
+    RL_MATERIALS_BUCKET overrides it. Otherwise the account is read from the
+    credentials in use, so no account number is written in this file.
+    """
+    override = os.environ.get("RL_MATERIALS_BUCKET")
+    if override:
+        return override
+    account = run_aws(["sts", "get-caller-identity", "--query", "Account", "--output", "text"])
+    if not account:
+        sys.exit("Could not read the AWS account from the current credentials. "
+                 "Set RL_MATERIALS_BUCKET to the bucket name.")
+    return f"rl-materials-bootstrap-{account}"
 
 
 def check_status():
@@ -93,6 +110,9 @@ def main():
     parser.add_argument("--download", action="store_true", help="Download results")
     parser.add_argument("--log", action="store_true", help="View run log")
     args = parser.parse_args()
+
+    global BUCKET
+    BUCKET = resolve_bucket()
 
     if args.download:
         download_results()

@@ -13,7 +13,10 @@ systemctl enable docker
 # ---- Download project from S3 ----
 mkdir -p /opt/rl-materials
 cd /opt/rl-materials
-aws s3 cp s3://rl-materials-bootstrap-290318879194/src/rl-materials-src.tar.gz .
+# The bucket is named after the AWS account; read it from the instance's own credentials.
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+BUCKET="rl-materials-bootstrap-${ACCOUNT_ID}"
+aws s3 cp "s3://${BUCKET}/src/rl-materials-src.tar.gz" .
 tar xzf rl-materials-src.tar.gz
 rm rl-materials-src.tar.gz
 
@@ -46,10 +49,10 @@ docker run \
 echo "=== Bootstrap complete at $(date) ==="
 
 # ---- Upload results to S3 ----
-aws s3 sync /opt/results s3://rl-materials-bootstrap-290318879194/results/
+aws s3 sync /opt/results "s3://${BUCKET}/results/"
 
 # ---- Upload log ----
-aws s3 cp /var/log/bootstrap-run.log s3://rl-materials-bootstrap-290318879194/logs/bootstrap-run.log
+aws s3 cp /var/log/bootstrap-run.log "s3://${BUCKET}/logs/bootstrap-run.log"
 
 echo "=== All done, shutting down at $(date) ==="
 

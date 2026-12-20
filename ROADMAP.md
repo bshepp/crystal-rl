@@ -8,7 +8,7 @@
 
 #### Phase 1: Bootstrap DFT (✅ Complete)
 - 794-point bootstrap dataset from AWS EC2 (c5.4xlarge, instance i-0d3ff917412bd0f51)
-- Results uploaded to S3 bucket `rl-materials-bootstrap-290318879194`
+- Results uploaded to S3 bucket `rl-materials-bootstrap-<account-id>`
 - 10 crystal seed families: Si, Ge, C-diamond, GaAs, AlAs, InAs, GaP, SiC-3C, InP, AlN
 - 152-dim structural fingerprints (12 comp + 4 elem + 8 lattice + 64 RDF + 64 partial_RDF)
 

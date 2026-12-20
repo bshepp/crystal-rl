@@ -19,7 +19,6 @@
 set -eo pipefail
 exec > >(tee /var/log/pathb-run.log) 2>&1
 
-BUCKET="rl-materials-bootstrap-290318879194"
 REGION="us-east-1"
 
 echo "=== Path-B run launching at $(date) ==="
@@ -30,6 +29,10 @@ echo "=== Path-B run launching at $(date) ==="
 if ! command -v aws &>/dev/null; then
   dnf install -y awscli
 fi
+
+# The bucket is named after the AWS account; read it from the instance's own credentials.
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text --region "$REGION")
+BUCKET="rl-materials-bootstrap-${ACCOUNT_ID}"
 
 # ----------------------------------------------------------------------
 # RUN_ID resolution (resume vs fresh)
