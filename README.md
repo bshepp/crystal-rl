@@ -189,4 +189,4 @@ documented in [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Brian Sheppard. Releases up to v0.1.1 were MIT.
